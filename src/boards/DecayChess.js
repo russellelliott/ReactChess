@@ -56,15 +56,15 @@ export default function PlayRandomMoveEngine() {
   //https://chess.stackexchange.com/questions/2506/what-is-the-average-length-of-a-game-of-chess
 
 
-  function selectPiece(piece, turn){
+  function selectPiece(chessInstance, piece, turn){
     var chance = pieceValues[piece]/avgGameMoves;
     var prob = Math.random(0, 1);
     if (prob<=chance){
         console.log(names[piece] + " has decayed into " + names[decayPieces[piece]]);
         console.log(turn);
-        changePiece(piece, turn);
-        //console.log(stuff);
+        return changePiece(chessInstance, piece, turn);
     }
+    return null;
   }
 
   /*function exists(piece){
@@ -84,73 +84,73 @@ export default function PlayRandomMoveEngine() {
   }*/
 
   //https://github.com/jhlywa/chess.js/issues/174
-  function changePiece(piece, turn){
-    //first, find the piece in question
+  // Decays a piece on a chess instance. Returns a NEW Chess instance with decay applied, or null if piece not found.
+  function changePiece(chessInstance, piece, turn){
     var rows = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
     var cols = ['1', '2', '3', '4', '5', '6', '7', '8'];
 
     for(var row in rows){
         for(var col in cols){
-            //console.log(row, col)
-            //console.log(game.get(rows[row]+cols[col]));
-            var current = game.get(rows[row]+cols[col]);
-            if(current.type == piece && current.color == turn){
-                console.log(game.get(rows[row]+cols[col]));
+            var current = chessInstance.get(rows[row]+cols[col]);
+            if(current && current.type == piece && current.color == turn){
+                console.log(chessInstance.get(rows[row]+cols[col]));
                 //found the piece, replace it
-                game.remove(rows[row]+cols[col]);
-                game.put({ type: decayPieces[piece], color: turn }, rows[row]+cols[col]);
-                //var newFEN = game.fen()
-                var FEN = game.fen();
-                const gameCopy = new Chess(FEN)
-                //const result = gameCopy.move(move);
-                setGame(gameCopy);
-                return; //if we do "break" instead, it repalces ALL of that piece.
+                chessInstance.remove(rows[row]+cols[col]);
+                chessInstance.put({ type: decayPieces[piece], color: turn }, rows[row]+cols[col]);
+                // Return a NEW Chess instance with the decayed state
+                return new Chess(chessInstance.fen());
             }
-            /*if (game.get(row+col) == {'type': piece, 'color': turn}){
-                console.log("yes");
-            }*/
         }
     }
-
-
-    //chess.put({ type: piece, color: turn }, 'a5') // put a black pawn on square
+    return null;
   }
 
   function onDrop(sourceSquare, targetSquare) {
 
-    //make decay before move is done; even when valid, causes problems
-    selectPiece('q', game.turn());
-    selectPiece('r', game.turn());
-    selectPiece('b', game.turn());
-    selectPiece('n', game.turn());
-    selectPiece('p', game.turn()); //pawns disappear
-
-    //works for traditional move, but not promotion
-    const move = makeAMove({
+    // Step 1: Clone the current game state and attempt the move on the COPY (no decay yet)
+    const gameCopy = new Chess(game.fen());
+    const move = gameCopy.move({
       from: sourceSquare,
       to: targetSquare,
-      //promotion: 'q' // always promote to a queen for example simplicity
     });
 
-    // illegal move
-    if (move === null){
+    // Step 2: If standard move fails, try with promotion (auto-promote to queen)
+    let actualMove = move;
+    if (move === null) {
       console.log("promotion move");
-
-      //auto promote to queen
-      const move = makeAMove({
+      actualMove = gameCopy.move({
         from: sourceSquare,
         to: targetSquare,
-        promotion: 'q' // always promote to a queen for example simplicity
+        promotion: 'q'
       });
 
-      if(move === null){
+      if (actualMove === null) {
         console.log("illegal move");
         return false;
       }
-      
     }
 
-    //move was legal
+    // Step 3: Move is legal — NOW apply decay to the game copy
+    var currentCopy = gameCopy;
+
+    var decayed = selectPiece(currentCopy, 'q', currentCopy.turn());
+    if (decayed) currentCopy = decayed;
+
+    decayed = selectPiece(currentCopy, 'r', currentCopy.turn());
+    if (decayed) currentCopy = decayed;
+
+    decayed = selectPiece(currentCopy, 'b', currentCopy.turn());
+    if (decayed) currentCopy = decayed;
+
+    decayed = selectPiece(currentCopy, 'n', currentCopy.turn());
+    if (decayed) currentCopy = decayed;
+
+    decayed = selectPiece(currentCopy, 'p', currentCopy.turn());
+    if (decayed) currentCopy = decayed;
+
+    // Step 4: Apply the final game state (move + any decayed pieces) to React state
+    setGame(currentCopy);
+
     return true;
   }
 
