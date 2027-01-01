@@ -7,6 +7,8 @@ import Color2 from "./boards/color2";
 
 
 import DecayChess from "./boards/DecayChess";
+import FirefighterChess from "./boards/FireFighterChess";
+
 import Home from "./Home"
 
 //For the router/navbar stuff
@@ -22,6 +24,7 @@ function App() {
           <Link to="/color"> Color</Link>
           <Link to="/color2"> Color2</Link>
           <Link to="/DecayChess"> Decay Chess</Link>
+          <Link to="/FirefighterChess"> Firefighter Chess</Link>
                   
         </nav>
         <Routes>
@@ -31,6 +34,8 @@ function App() {
               <Route path="/color" element={ <Color /> } />
               <Route path="/color2" element={ <Color2 /> } />
               <Route path="/DecayChess" element={ <DecayChess /> } />
+              <Route path="/FirefighterChess" element={ <FirefighterChess /> } />
+
         </Routes>
       </Router>
    

@@ -1,0 +1,27 @@
+.chessboard {
+    display: flex;
+    flex-direction: column;
+}
+
+.row {
+    display: flex;
+}
+
+.square {
+    width: 60px;
+    height: 60px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.light {
+    background-color: #eee;
+}
+
+.dark {
+    background-color: #555;
+    color: white;
+}
